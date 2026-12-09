@@ -1,5 +1,5 @@
 
-name = "n62-casic-chat"
+name = "n62-sc-casino"
 main = "worker.js"
 compatibility_date = "2026-12-09"
 
@@ -7,8 +7,8 @@ workers_dev = true
 
 [[durable_objects.bindings]]
 name = "CHAT_ROOM"
-class_name = "ChatRoom"
+class_name = "n62-sc-casino_ChatRoom"
 
 [[migrations]]
 tag = "v1"
-new_sqlite_classes = ["ChatRoom"]
+new_sqlite_classes = ["n62-sc-casino_ChatRoom"]
