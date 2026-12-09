@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>N62-Casic</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #090a0e;
+    color: #fff;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    height: 75px;
+    padding: 0 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #111319;
+    border-bottom: 1px solid #292a30;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    color: #e8bd70;
+}
+
+.logo span {
+    color: white;
+}
+
+.balance {
+    color: #e8bd70;
+    font-weight: bold;
+}
+
+main {
+    max-width: 900px;
+    margin: auto;
+    padding: 30px 20px;
+}
+
+.hero {
+    text-align: center;
+    padding: 55px 0;
+}
+
+.hero h1 {
+    font-size: 48px;
+    color: #e8bd70;
+    margin-bottom: 8px;
+}
+
+.hero p {
+    color: #888;
+}
+
+.games h2 {
+    border-bottom: 1px solid #292a30;
+    padding-bottom: 15px;
+}
+
+.game-card {
+    max-width: 480px;
+    margin: 25px auto;
+    padding: 25px;
+    background: #15171e;
+    border: 1px solid #34343b;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.game-card h3 {
+    color: #e8bd70;
+}
+
+.slots {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 30px 0;
+}
+
+.slots div {
+    width: 90px;
+    height: 100px;
+    display: grid;
+    place-items: center;
+    font-size: 45px;
+    background: #252730;
+    border: 1px solid #55452b;
+    border-radius: 10px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    background: #090a0e;
+    border: 1px solid #555;
+    border-radius: 6px;
+    color: white;
+    margin-bottom: 15px;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 6px;
+    background: #e8bd70;
+    color: #17120a;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #ffda91;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: wait;
+}
+
+#result {
+    color: #e8bd70;
+    min-height: 20px;
+    margin-top: 20px;
+}
+
+footer {
+    padding: 25px;
+    text-align: center;
+    color: #666;
+    font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">N62<span>-CASIC</span></div>
+    <div class="balance">
+        🪙 <span id="balance">1000</span>
+    </div>
+</header>
+
+<main>
+
+    <section class="hero">
+        <h1>N62-Casic</h1>
+        <p>YOUR VIRTUAL CASINO</p>
+    </section>
+
+    <section class="games">
+        <h2>Игровой зал</h2>
+
+        <div class="game-card">
+            <h3>🎰 Lucky Slots</h3>
+
+            <div class="slots">
+                <div id="slot1">🍒</div>
+                <div id="slot2">🍋</div>
+                <div id="slot3">💎</div>
+            </div>
+
+            <input
+                type="number"
+                id="bet"
+                value="50"
+                min="10"
+                max="500"
+                step="10"
+            >
+
+            <button id="spin">КРУТИТЬ</button>
+
+            <p id="result">Удачи!</p>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    N62-CASIC © 2026 | VIRTUAL COINS ONLY
+</footer>
+
+<script>
+const STORAGE = "n62-balance";
+let balance = Number(localStorage.getItem(STORAGE));
+
+if (!Number.isSafeInteger(balance) || balance < 0) {
+    balance = 1000;
+}
+
+const symbols = ["🍒", "🍋", "🍇", "🍉", "⭐", "💎"];
+
+const balanceElement = document.getElementById("balance");
+const betElement = document.getElementById("bet");
+const resultElement = document.getElementById("result");
+const spinButton = document.getElementById("spin");
+
+function update() {
+    balanceElement.textContent = balance.toLocaleString("ru-RU");
+    localStorage.setItem(STORAGE, balance);
+}
+
+function randomSymbol() {
+    return symbols[Math.floor(Math.random() * symbols.length)];
+}
+
+function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+let spinning = false;
+
+async function spin() {
+    if (spinning) return;
+
+    const bet = Number(betElement.value);
+
+    if (!Number.isInteger(bet) || bet < 10 || bet > 500) {
+        resultElement.textContent = "Ставка должна быть от 10 до 500!";
+        return;
+    }
+
+    if (bet > balance) {
+        resultElement.textContent = "Недостаточно монет!";
+        return;
+    }
+
+    spinning = true;
+    spinButton.disabled = true;
+
+    balance -= bet;
+    update();
+
+    resultElement.textContent = "Вращение...";
+
+    const slots = [
+        document.getElementById("slot1"),
+        document.getElementById("slot2"),
+        document.getElementById("slot3")
+    ];
+
+    const outcome = [
+        randomSymbol(),
+        randomSymbol(),
+        randomSymbol()
+    ];
+
+    for (let i = 0; i < 3; i++) {
+        const start = Date.now();
+
+        while (Date.now() - start < 900 + i * 400) {
+            slots[i].textContent = randomSymbol();
+            await sleep(80);
+        }
+
+        slots[i].textContent = outcome[i];
+    }
+
+    let winnings = 0;
+
+    if (outcome[0] === outcome[1] &&
+        outcome[1] === outcome[2]) {
+
+        winnings = bet * (
+            outcome[0] === "💎" ? 8 :
+            outcome[0] === "⭐" ? 6 : 5
+        );
+
+        resultElement.textContent =
+            "ДЖЕКПОТ! +" + winnings + " N62 Coins!";
+
+    } else if (
+        outcome[0] === outcome[1] ||
+        outcome[1] === outcome[2] ||
+        outcome[0] === outcome[2]
+    ) {
+
+        winnings = bet * 2;
+
+        resultElement.textContent =
+            "ПАРА! +" + winnings + " N62 Coins!";
+
+    } else {
+        resultElement.textContent = "Не повезло!";
+    }
+
+    balance += winnings;
+    update();
+
+    spinning = false;
+    spinButton.disabled = false;
+}
+
+spinButton.addEventListener("click", spin);
+
+update();
+</script>
+
+</body>
+</html>
