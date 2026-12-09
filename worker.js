@@ -11,17 +11,15 @@ export default {
     }
 
     if (request.headers.get("Upgrade") !== "websocket") {
-      return new Response("WebSocket required", {status:426});
+      return new Response("WebSocket required", { status: 426 });
     }
 
     const id = env.CHAT_ROOM.idFromName("global-room");
-    const room = env.CHAT_ROOM.get(id);
-
-    return room.fetch(request);
+    return env.CHAT_ROOM.get(id).fetch(request);
   }
 };
 
-export class ChatRoom {
+export class n62_sc_casino_ChatRoom {
   constructor(ctx, env) {
     this.ctx = ctx;
     this.env = env;
@@ -64,27 +62,17 @@ export class ChatRoom {
     if (data.type !== "chat") return;
 
     const now = Date.now();
-    const previous = this.lastSent.get(socket) || 0;
-
-    if (now - previous < 700) return;
-
+    if (now - (this.lastSent.get(socket) || 0) < 700) return;
     this.lastSent.set(socket, now);
 
     const name = String(data.name || "Игрок")
       .replace(/[<>]/g, "")
-      .trim()
-      .slice(0, 20) || "Игрок";
+      .trim().slice(0, 20) || "Игрок";
 
     const text = String(data.text || "").trim().slice(0, 300);
-
     if (!text) return;
 
-    const message = {
-      name,
-      text,
-      time: now
-    };
-
+    const message = { name, text, time: now };
     const key = "msg:" + String(now).padStart(16, "0") + ":" + crypto.randomUUID();
 
     await this.ctx.storage.put(key, message);
@@ -95,10 +83,7 @@ export class ChatRoom {
     });
 
     const oldKeys = [...stored.keys()].slice(50);
-
-    if (oldKeys.length) {
-      await this.ctx.storage.delete(oldKeys);
-    }
+    if (oldKeys.length) await this.ctx.storage.delete(oldKeys);
 
     const payload = JSON.stringify({
       type: "message",
