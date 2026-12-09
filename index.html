@@ -4,48 +4,431 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090912">
 <title>N62-Casic</title>
 
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#090a0e;color:#fff;font-family:Arial,sans-serif}
-header{height:70px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;background:#12141b;border-bottom:1px solid #303039}
-.logo{font-size:23px;font-weight:bold;color:#e8bd70}
-.logo span{color:white}
-.balance{color:#e8bd70;font-weight:bold}
-main{max-width:950px;margin:auto;padding:25px 18px}
-.hero{text-align:center;padding:35px 0}
-.hero h1{font-size:45px;color:#e8bd70;margin-bottom:5px}
-.hero p{color:#888}
-nav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:20px 0 30px}
-nav button,.secondary{background:#20232c;color:#fff;border:1px solid #393c45;padding:12px 18px;border-radius:6px;cursor:pointer}
-nav button.active{background:#e8bd70;color:#17120a;border-color:#e8bd70}
-.page{display:none}
-.page.active{display:block}
-.card{max-width:520px;margin:20px auto;background:#15171e;border:1px solid #34343b;border-radius:12px;padding:23px;text-align:center}
-h2{color:#e8bd70}
-.slots{display:flex;justify-content:center;gap:12px;margin:25px 0}
-.reel{width:85px;height:95px;display:grid;place-items:center;font-size:42px;background:#252730;border:1px solid #55452b;border-radius:8px}
-input{width:100%;padding:12px;background:#090a0e;border:1px solid #555;border-radius:6px;color:white;margin:8px 0 15px}
-label{display:block;text-align:left;color:#aaa;font-size:12px}
-button.primary{width:100%;padding:14px;border:0;border-radius:6px;background:#e8bd70;color:#17120a;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
-.result{color:#e8bd70;min-height:22px;margin:15px 0}
-.mines-info{display:flex;justify-content:space-between;color:#aaa;font-size:13px}
-.board{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:20px auto;max-width:350px}
-.cell{aspect-ratio:1;border:1px solid #51432e;border-radius:7px;background:#252730;color:white;font-size:24px;cursor:pointer}
-.cell.revealed{background:#343c37;border-color:#53745d}
-.cell.mine{background:#582c2c;border-color:#b85b5b}
-.cell:disabled{cursor:default;opacity:1}
-.multiplier{color:#e8bd70;font-size:22px;font-weight:bold;margin:12px}
-.admin-card{max-width:500px;margin:20px auto;background:#15171e;border:1px solid #a37b3f;border-radius:12px;padding:22px}
-.admin-card h2{margin-top:0}
-.admin-stat{padding:12px;background:#20232c;border-radius:6px;margin:8px 0;text-align:left}
-.admin-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.admin-actions button{padding:12px;border:0;border-radius:6px;background:#e8bd70;color:#17120a;font-weight:bold;cursor:pointer}
-#adminStatus{color:#e8bd70;font-size:12px}
-footer{text-align:center;padding:25px;color:#666;font-size:11px}
-@media(max-width:500px){.hero h1{font-size:35px}.card{padding:16px}.reel{width:75px;height:80px}.board{gap:5px}}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+    --bg:#090912;
+    --panel:#11121e;
+    --panel2:#171827;
+    --border:#292a40;
+    --gold:#eac477;
+    --purple:#9d76ff;
+    --text:#f4f1ff;
+    --muted:#85859d;
+    --green:#51d99a;
+    --red:#ff6479;
+}
+
+* {box-sizing:border-box}
+
+body {
+    margin:0;
+    background:radial-gradient(ellipse at 50% -20%,#292044 0,transparent 45%),var(--bg);
+    color:var(--text);
+    font-family:Inter,Arial,sans-serif;
+}
+
+button,input {font:inherit}
+button {cursor:pointer}
+
+header {
+    height:75px;
+    padding:0 6%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1px solid var(--border);
+    background:#0c0c16ed;
+    position:sticky;
+    top:0;
+    z-index:10;
+    backdrop-filter:blur(15px);
+}
+
+.logo {
+    font-size:23px;
+    font-weight:900;
+    letter-spacing:-1px;
+    color:var(--gold);
+}
+
+.logo span {color:white}
+
+.wallet {
+    display:flex;
+    align-items:center;
+    gap:9px;
+    padding:10px 15px;
+    background:#1b1a25;
+    border:1px solid #4b3e2d;
+    border-radius:8px;
+    color:var(--gold);
+    font-weight:800;
+}
+
+main {
+    max-width:1050px;
+    margin:auto;
+    padding:25px 20px;
+}
+
+.hero {
+    text-align:center;
+    padding:55px 0 35px;
+}
+
+.hero .tag {
+    color:var(--purple);
+    font-size:10px;
+    letter-spacing:3px;
+    font-weight:800;
+}
+
+.hero h1 {
+    font-size:clamp(38px,7vw,65px);
+    letter-spacing:-3px;
+    margin:16px 0 8px;
+}
+
+.hero h1 span {color:var(--gold)}
+
+.hero p {
+    color:var(--muted);
+    font-size:13px;
+}
+
+nav {
+    display:flex;
+    gap:8px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin:25px 0 35px;
+}
+
+nav button {
+    padding:12px 19px;
+    color:var(--muted);
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:8px;
+    font-size:12px;
+    font-weight:700;
+    transition:.2s;
+}
+
+nav button:hover {border-color:var(--purple);color:white}
+
+nav button.active {
+    background:linear-gradient(120deg,#eac477,#bd8b4b);
+    color:#17111d;
+    border-color:transparent;
+}
+
+.page {display:none}
+.page.active {display:block}
+
+.section-title {
+    font-size:21px;
+    margin:0 0 20px;
+}
+
+.card {
+    background:linear-gradient(145deg,#171827,#10111b);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:24px;
+    box-shadow:0 15px 50px #0003;
+}
+
+.game {
+    max-width:570px;
+    margin:20px auto;
+}
+
+.game h2 {
+    text-align:center;
+    color:var(--gold);
+    font-size:23px;
+}
+
+.subtitle {
+    text-align:center;
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.6;
+}
+
+label {
+    display:block;
+    color:var(--muted);
+    font-size:11px;
+    margin:15px 0 8px;
+}
+
+input {
+    width:100%;
+    padding:13px;
+    background:#0a0b13;
+    border:1px solid var(--border);
+    border-radius:7px;
+    color:white;
+    outline:none;
+}
+
+input:focus {border-color:var(--purple)}
+
+.primary {
+    width:100%;
+    padding:15px;
+    border:0;
+    border-radius:8px;
+    background:linear-gradient(110deg,#eac477,#c99a5b);
+    color:#17111b;
+    font-weight:900;
+    font-size:12px;
+    letter-spacing:1px;
+    transition:.2s;
+}
+
+.primary:hover {filter:brightness(1.12);transform:translateY(-1px)}
+.primary:disabled {opacity:.4;cursor:not-allowed;transform:none}
+
+.result {
+    min-height:22px;
+    text-align:center;
+    color:var(--gold);
+    font-size:12px;
+    margin:15px 0 0;
+}
+
+/* SLOTS */
+
+.slots {
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    margin:30px 0;
+}
+
+.reel {
+    width:95px;
+    height:105px;
+    display:grid;
+    place-items:center;
+    font-size:47px;
+    background:linear-gradient(145deg,#28283c,#171725);
+    border:1px solid #51432f;
+    border-radius:11px;
+    box-shadow:inset 0 0 25px #0006;
+}
+
+/* MINES */
+
+.mines-info {
+    display:flex;
+    justify-content:space-between;
+    color:var(--muted);
+    font-size:11px;
+    margin-top:15px;
+}
+
+.board {
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:7px;
+    max-width:350px;
+    margin:20px auto;
+}
+
+.cell {
+    aspect-ratio:1;
+    background:#24253a;
+    border:1px solid #393b57;
+    border-radius:8px;
+    color:white;
+    font-size:23px;
+    cursor:pointer;
+    transition:.15s;
+}
+
+.cell:hover:not(:disabled) {
+    background:#383352;
+    border-color:var(--purple);
+}
+
+.cell.safe {background:#173b35;border-color:#397e68}
+.cell.bomb {background:#48202d;border-color:#a84960}
+.cell:disabled {cursor:default}
+
+/* ROCKET */
+
+.rocket-screen {
+    height:240px;
+    background:
+        radial-gradient(ellipse at 50% 100%,#39235c 0,transparent 55%),
+        linear-gradient(180deg,#111323,#090b15);
+    border:1px solid #393052;
+    border-radius:12px;
+    margin:20px 0;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    position:relative;
+    overflow:hidden;
+}
+
+.rocket-multiplier {
+    font-size:clamp(45px,9vw,65px);
+    font-weight:900;
+    color:var(--green);
+    letter-spacing:-3px;
+    z-index:1;
+}
+
+.rocket-icon {
+    font-size:45px;
+    margin-top:10px;
+    transition:transform .2s;
+}
+
+.rocket-icon.flying {
+    animation:rocketFly .5s infinite alternate;
+}
+
+@keyframes rocketFly {
+    from {transform:translateY(0) rotate(-8deg)}
+    to {transform:translateY(-9px) rotate(8deg)}
+}
+
+.rocket-status {
+    color:var(--muted);
+    font-size:11px;
+    margin-top:12px;
+    z-index:1;
+}
+
+/* CHAT */
+
+.chat-box {
+    max-width:650px;
+    margin:auto;
+}
+
+.messages {
+    height:350px;
+    overflow-y:auto;
+    padding:15px;
+    background:#0b0c15;
+    border:1px solid var(--border);
+    border-radius:10px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+
+.message {
+    background:#1a1b2b;
+    border:1px solid #292a40;
+    padding:11px 13px;
+    border-radius:9px;
+    max-width:85%;
+    overflow-wrap:anywhere;
+}
+
+.message .username {
+    color:var(--purple);
+    font-size:10px;
+    font-weight:800;
+    margin-bottom:5px;
+}
+
+.message .content {
+    font-size:12px;
+    line-height:1.5;
+}
+
+.chat-input {
+    display:flex;
+    gap:8px;
+    margin-top:12px;
+}
+
+.chat-input input {min-width:0;flex:1;margin:0}
+
+.chat-input button {
+    padding:0 19px;
+    background:var(--purple);
+    border:0;
+    border-radius:7px;
+    color:white;
+    font-weight:800;
+}
+
+.chat-note {
+    color:var(--muted);
+    font-size:10px;
+    margin-top:12px;
+}
+
+/* HOME */
+
+.home-grid {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:13px;
+}
+
+.home-card {
+    padding:20px;
+    border:1px solid var(--border);
+    border-radius:11px;
+    background:var(--panel);
+}
+
+.home-card .icon {font-size:25px}
+.home-card h3 {font-size:14px}
+.home-card p {font-size:11px;color:var(--muted);line-height:1.5}
+
+.stat {
+    text-align:center;
+    padding:25px;
+    background:#151625;
+    border:1px solid var(--border);
+    border-radius:10px;
+    margin-bottom:20px;
+}
+
+.stat strong {
+    color:var(--gold);
+    font-size:28px;
+}
+
+.stat p {font-size:11px;color:var(--muted)}
+
+footer {
+    margin-top:60px;
+    padding:25px;
+    text-align:center;
+    border-top:1px solid var(--border);
+    color:#66677e;
+    font-size:10px;
+    letter-spacing:1px;
+}
+
+@media(max-width:600px) {
+    header {padding:0 18px}
+    main {padding:15px}
+    .hero {padding:35px 0 20px}
+    .card {padding:17px}
+    .home-grid {grid-template-columns:1fr}
+    .reel {width:75px;height:85px;font-size:38px}
+    .chat-input button {padding:0 13px}
+}
 </style>
 </head>
 
@@ -53,37 +436,63 @@ footer{text-align:center;padding:25px;color:#666;font-size:11px}
 
 <header>
     <div class="logo">N62<span>-CASIC</span></div>
-    <div class="balance">🪙 <span id="balance">1000</span></div>
+    <div class="wallet">◈ <span id="balance">50</span> N62</div>
 </header>
 
 <main>
 
 <section class="hero">
-    <h1>N62-Casic</h1>
-    <p>YOUR VIRTUAL CASINO</p>
+    <div class="tag">VIRTUAL GAMING PLATFORM</div>
+    <h1>N62<span>-Casic</span></h1>
+    <p>Игровой портал нового поколения.</p>
 </section>
 
 <nav>
     <button class="active" data-page="home">Главная</button>
     <button data-page="slots">🎰 Slots</button>
     <button data-page="mines">💣 Mines</button>
-    <button data-page="admin">⚙ Admin</button>
+    <button data-page="rocket">🚀 Rocket</button>
+    <button data-page="chat">💬 Chat</button>
 </nav>
 
 <!-- HOME -->
+
 <section class="page active" id="home">
-    <div class="card">
-        <h2>Игровой зал</h2>
-        <p>Добро пожаловать в N62-Casic!</p>
-        <p>Выбери игру в меню.</p>
-        <p>Все монеты виртуальные.</p>
+
+    <div class="stat">
+        <strong id="homeBalance">50</strong>
+        <p>ТВОЙ БАЛАНС N62 COINS</p>
+    </div>
+
+    <h2 class="section-title">Игровой зал</h2>
+
+    <div class="home-grid">
+        <div class="home-card">
+            <div class="icon">🎰</div>
+            <h3>Lucky Slots</h3>
+            <p>Три барабана и случайные комбинации.</p>
+        </div>
+
+        <div class="home-card">
+            <div class="icon">💣</div>
+            <h3>Mines</h3>
+            <p>Открывай безопасные клетки.</p>
+        </div>
+
+        <div class="home-card">
+            <div class="icon">🚀</div>
+            <h3>Rocket</h3>
+            <p>Следи за множителем и успей забрать результат.</p>
+        </div>
     </div>
 </section>
 
 <!-- SLOTS -->
+
 <section class="page" id="slots">
-    <div class="card">
+    <div class="card game">
         <h2>🎰 Lucky Slots</h2>
+        <p class="subtitle">Попробуй получить комбинацию символов.</p>
 
         <div class="slots">
             <div class="reel" id="slot1">🍒</div>
@@ -91,76 +500,90 @@ footer{text-align:center;padding:25px;color:#666;font-size:11px}
             <div class="reel" id="slot3">💎</div>
         </div>
 
-        <label>Ставка</label>
-        <input type="number" id="slotBet" value="50" min="10" max="500">
+        <label>Виртуальная ставка</label>
+        <input type="number" id="slotBet" value="10" min="10" max="500">
 
-        <button class="primary" id="spin">КРУТИТЬ</button>
-        <p class="result" id="slotResult">Удачи!</p>
+        <button class="primary" id="spin">ЗАПУСТИТЬ</button>
+        <p class="result" id="slotResult">Готов к игре.</p>
     </div>
 </section>
 
 <!-- MINES -->
+
 <section class="page" id="mines">
-    <div class="card">
+    <div class="card game">
         <h2>💣 Mines</h2>
-        <p style="color:#999">Найди безопасные клетки и забери виртуальный выигрыш.</p>
+        <p class="subtitle">Открывай клетки. Избегай мин.</p>
 
         <label>Виртуальная ставка</label>
-        <input type="number" id="mineBet" value="50" min="10" max="500">
+        <input type="number" id="mineBet" value="10" min="10" max="500">
 
         <label>Количество мин</label>
         <input type="number" id="mineCount" value="5" min="1" max="24">
 
         <div class="mines-info">
-            <span>Безопасные клетки: <b id="safeCount">0</b></span>
-            <span>Мины: <b id="mineDisplay">5</b></span>
+            <span>Безопасные: <b id="safeCount">0</b></span>
+            <span>Мин: <b id="mineDisplay">5</b></span>
         </div>
 
-        <div class="multiplier" id="multiplier">x1.00</div>
+        <div class="rocket-multiplier" id="mineMultiplier"
+             style="font-size:25px;text-align:center;margin:15px">x1.00</div>
 
         <div class="board" id="board"></div>
 
-        <button class="primary" id="startMines">НАЧАТЬ ИГРУ</button>
-        <button class="primary" id="cashout" style="display:none;margin-top:10px">ЗАБРАТЬ ВЫИГРЫШ</button>
+        <button class="primary" id="startMines">НАЧАТЬ</button>
+        <button class="primary" id="cashoutMines"
+                style="display:none;margin-top:10px">ЗАБРАТЬ ВЫИГРЫШ</button>
 
-        <p class="result" id="mineResult">Выбери ставку и количество мин.</p>
+        <p class="result" id="mineResult">Выбери параметры.</p>
     </div>
 </section>
 
-<!-- ADMIN -->
-<section class="page" id="admin">
-    <div class="admin-card">
-        <h2>⚙ Admin Panel</h2>
-        <p style="color:#999">Локальная демонстрационная панель администратора.</p>
+<!-- ROCKET -->
 
-        <div class="admin-stat">
-            Баланс: <b id="adminBalance">1000</b> N62 Coins
+<section class="page" id="rocket">
+    <div class="card game">
+        <h2>🚀 Rocket</h2>
+        <p class="subtitle">Множитель растёт. Остановись до завершения полёта.</p>
+
+        <div class="rocket-screen">
+            <div class="rocket-multiplier" id="rocketMultiplier">1.00x</div>
+            <div class="rocket-icon" id="rocketIcon">🚀</div>
+            <div class="rocket-status" id="rocketStatus">ОЖИДАНИЕ ЗАПУСКА</div>
         </div>
 
-        <div class="admin-stat">
-            Всего игр: <b id="totalGames">0</b>
+        <label>Виртуальная ставка</label>
+        <input type="number" id="rocketBet" value="10" min="10" max="500">
+
+        <button class="primary" id="launchRocket">ЗАПУСТИТЬ РАКЕТУ</button>
+        <button class="primary" id="cashoutRocket"
+                style="display:none;margin-top:10px">ЗАБРАТЬ ВЫИГРЫШ</button>
+
+        <p class="result" id="rocketResult">Удачного полёта!</p>
+    </div>
+</section>
+
+<!-- CHAT -->
+
+<section class="page" id="chat">
+    <div class="card chat-box">
+        <h2>💬 N62 Community</h2>
+        <p class="subtitle">Чат игрового сообщества.</p>
+
+        <label>Твоё имя</label>
+        <input id="username" maxlength="18" placeholder="Игрок N62">
+
+        <div class="messages" id="messages"></div>
+
+        <div class="chat-input">
+            <input id="chatMessage" maxlength="200"
+                   placeholder="Напиши сообщение...">
+            <button id="sendMessage">SEND</button>
         </div>
 
-        <div class="admin-stat">
-            Выигрышей: <b id="totalWins">0</b>
-        </div>
-
-        <label>Изменить баланс</label>
-        <input type="number" id="balanceChange" value="100">
-
-        <div class="admin-actions">
-            <button id="addCoins">+ Начислить</button>
-            <button id="removeCoins">− Списать</button>
-        </div>
-
-        <button class="primary" id="resetData" style="margin-top:15px">
-            СБРОСИТЬ ДЕМО-ДАННЫЕ
-        </button>
-
-        <p id="adminStatus"></p>
-        <p style="font-size:11px;color:#777">
-            ВНИМАНИЕ: эту панель может открыть любой посетитель.
-            Она не является настоящей защищённой админкой.
+        <p class="chat-note">
+            Демо-чат: сообщения пока сохраняются только на этом устройстве.
+            Онлайн-чат подключим через Cloudflare Durable Objects.
         </p>
     </div>
 </section>
@@ -168,11 +591,15 @@ footer{text-align:center;padding:25px;color:#666;font-size:11px}
 </main>
 
 <footer>
-    N62-CASIC © 2026 | VIRTUAL COINS ONLY
+N62-CASIC © 2026 · VIRTUAL COINS ONLY
 </footer>
 
 <script>
-const STORAGE = "n62-casic-v2";
+"use strict";
+
+// STORAGE
+
+const STORAGE = "n62-casic-v3";
 
 let data;
 
@@ -184,7 +611,7 @@ try {
 
 if (!data || !Number.isSafeInteger(data.balance) || data.balance < 0) {
     data = {
-        balance: 1000,
+        balance: 50,
         games: 0,
         wins: 0
     };
@@ -199,51 +626,61 @@ function update() {
     document.getElementById("balance").textContent =
         data.balance.toLocaleString("ru-RU");
 
-    document.getElementById("adminBalance").textContent =
+    document.getElementById("homeBalance").textContent =
         data.balance.toLocaleString("ru-RU");
+}
 
-    document.getElementById("totalGames").textContent = data.games;
-    document.getElementById("totalWins").textContent = data.wins;
+function validBet(id) {
+    const bet = Number(document.getElementById(id).value);
+
+    if (!Number.isSafeInteger(bet) || bet < 10 || bet > 500) {
+        return 0;
+    }
+
+    if (bet > data.balance) return 0;
+
+    return bet;
 }
 
 function sleep(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-function randomSymbol() {
-    const symbols = ["🍒","🍋","🍇","🍉","⭐","💎"];
-    return symbols[Math.floor(Math.random() * symbols.length)];
-}
-
 // NAVIGATION
 
 document.querySelectorAll("nav button").forEach(button => {
     button.addEventListener("click", () => {
-        document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+        document.querySelectorAll("nav button")
+            .forEach(b => b.classList.remove("active"));
+
+        document.querySelectorAll(".page")
+            .forEach(p => p.classList.remove("active"));
 
         button.classList.add("active");
-        document.getElementById(button.dataset.page).classList.add("active");
+
+        document.getElementById(button.dataset.page)
+            .classList.add("active");
     });
 });
 
 // SLOTS
+
+const symbols = ["🍒","🍋","🍇","🍉","⭐","💎"];
+
+function randomSymbol() {
+    return symbols[Math.floor(Math.random() * symbols.length)];
+}
 
 let slotBusy = false;
 
 document.getElementById("spin").addEventListener("click", async () => {
     if (slotBusy) return;
 
-    const bet = Number(document.getElementById("slotBet").value);
+    const bet = validBet("slotBet");
     const result = document.getElementById("slotResult");
 
-    if (!Number.isInteger(bet) || bet < 10 || bet > 500) {
-        result.textContent = "Ставка: от 10 до 500!";
-        return;
-    }
-
-    if (bet > data.balance) {
-        result.textContent = "Недостаточно монет!";
+    if (!bet) {
+        result.textContent = "Проверь ставку или баланс.";
         return;
     }
 
@@ -251,18 +688,21 @@ document.getElementById("spin").addEventListener("click", async () => {
     document.getElementById("spin").disabled = true;
 
     data.balance -= bet;
-    save();
     data.games++;
+    save();
 
-    const reels = [1,2,3].map(n => document.getElementById("slot" + n));
-    const outcome = [randomSymbol(), randomSymbol(), randomSymbol()];
+    const reels = [1,2,3].map(n =>
+        document.getElementById("slot" + n)
+    );
 
-    result.textContent = "Вращение...";
+    const outcome = [randomSymbol(),randomSymbol(),randomSymbol()];
 
-    for (let i = 0; i < 3; i++) {
+    result.textContent = "Барабаны вращаются...";
+
+    for (let i=0; i<3; i++) {
         const start = Date.now();
 
-        while (Date.now() - start < 800 + i * 350) {
+        while (Date.now() - start < 700 + i*300) {
             reels[i].textContent = randomSymbol();
             await sleep(80);
         }
@@ -272,18 +712,19 @@ document.getElementById("spin").addEventListener("click", async () => {
 
     let winnings = 0;
 
-    if (outcome[0] === outcome[1] && outcome[1] === outcome[2]) {
+    if (outcome[0] === outcome[1] &&
+        outcome[1] === outcome[2]) {
         winnings = bet * (outcome[0] === "💎" ? 8 : 5);
-        result.textContent = "ДЖЕКПОТ! +" + winnings + " монет!";
+        result.textContent = "ТРИ СОВПАДЕНИЯ! +" + winnings;
     } else if (
         outcome[0] === outcome[1] ||
         outcome[1] === outcome[2] ||
         outcome[0] === outcome[2]
     ) {
         winnings = bet * 2;
-        result.textContent = "ПАРА! +" + winnings + " монет!";
+        result.textContent = "ПАРА! +" + winnings;
     } else {
-        result.textContent = "Не повезло!";
+        result.textContent = "Комбинация не совпала.";
     }
 
     data.balance += winnings;
@@ -300,23 +741,189 @@ document.getElementById("spin").addEventListener("click", async () => {
 let mineGame = null;
 
 const board = document.getElementById("board");
-const mineResult = document.getElementById("mineResult");
 
-function randomMines(count) {
-    const positions = new Set();
+function makeMines(count) {
+    const result = new Set();
 
-    while (positions.size < count) {
-        positions.add(Math.floor(Math.random() * 25));
+    while (result.size < count) {
+        result.add(Math.floor(Math.random() * 25));
     }
 
-    return positions;
+    return result;
 }
 
-function getMultiplier(mines, safe) {
-    let multiplier = 1;
+function mineMultiplier(mines, safe) {
+    let value = 1;
 
-    for (let i = 0; i < safe; i++) {
-        multiplier *= (25 - i) / (25 - mines - i);
+    for (let i=0; i<safe; i++) {
+        value *= (25-i)/(25-mines-i);
+    }
+
+    return value * 0.95;
+}
+
+function drawBoard() {
+    board.innerHTML = "";
+
+    for (let i=0; i<25; i++) {
+        const cell = document.createElement("button");
+        cell.className = "cell";
+        cell.textContent = "◆";
+
+        if (mineGame && mineGame.revealed.has(i)) {
+            cell.disabled = true;
+
+            if (mineGame.mines.has(i)) {
+                cell.textContent = "💣";
+                cell.classList.add("bomb");
+            } else {
+                cell.textContent = "💎";
+                cell.classList.add("safe");
+            }
+        }
+
+        if (mineGame && !mineGame.active && mineGame.mines.has(i)) {
+            cell.textContent = "💣";
+            cell.classList.add("bomb");
+        }
+
+        if (!mineGame || !mineGame.active) cell.disabled = true;
+
+        cell.addEventListener("click", () => revealMine(i));
+        board.appendChild(cell);
+    }
+}
+
+function updateMines() {
+    document.getElementById("safeCount").textContent =
+        mineGame ? mineGame.safe : 0;
+
+    document.getElementById("mineDisplay").textContent =
+        mineGame ? mineGame.count : document.getElementById("mineCount").value;
+
+    document.getElementById("mineMultiplier").textContent =
+        mineGame && mineGame.safe
+        ? "x" + mineMultiplier(mineGame.count,mineGame.safe).toFixed(2)
+        : "x1.00";
+
+    document.getElementById("startMines").disabled =
+        !!(mineGame && mineGame.active);
+
+    document.getElementById("cashoutMines").style.display =
+        mineGame && mineGame.active && mineGame.safe > 0 ? "block" : "none";
+
+    document.getElementById("mineBet").disabled =
+        !!(mineGame && mineGame.active);
+
+    document.getElementById("mineCount").disabled =
+        !!(mineGame && mineGame.active);
+}
+
+function startMines() {
+    if (mineGame && mineGame.active) return;
+
+    const bet = validBet("mineBet");
+    const count = Number(document.getElementById("mineCount").value);
+
+    if (!bet) {
+        document.getElementById("mineResult").textContent =
+            "Проверь ставку или баланс.";
+        return;
+    }
+
+    if (!Number.isInteger(count) || count < 1 || count > 24) {
+        document.getElementById("mineResult").textContent =
+            "Количество мин: от 1 до 24.";
+        return;
+    }
+
+    data.balance -= bet;
+    data.games++;
+    save();
+
+    mineGame = {
+        bet,
+        count,
+        mines: makeMines(count),
+        revealed: new Set(),
+        safe: 0,
+        active: true
+    };
+
+    document.getElementById("mineResult").textContent =
+        "Выбирай клетки!";
+
+    drawBoard();
+    updateMines();
+}
+
+function revealMine(index) {
+    if (!mineGame || !mineGame.active ||
+        mineGame.revealed.has(index)) return;
+
+    mineGame.revealed.add(index);
+
+    if (mineGame.mines.has(index)) {
+        mineGame.active = false;
+
+        document.getElementById("mineResult").textContent =
+            "Мина! Раунд завершён.";
+
+        drawBoard();
+        updateMines();
+        return;
+    }
+
+    mineGame.safe++;
+
+    document.getElementById("mineResult").textContent =
+        "Безопасно! Можешь продолжить или забрать результат.";
+
+    if (mineGame.safe === 25-mineGame.count) {
+        cashoutMines();
+        return;
+    }
+
+    drawBoard();
+    updateMines();
+}
+
+function cashoutMines() {
+    if (!mineGame || !mineGame.active || mineGame.safe === 0) return;
+
+    const winnings = Math.floor(
+        mineGame.bet * mineMultiplier(mineGame.count,mineGame.safe)
+    );
+
+    mineGame.active = false;
+
+    data.balance += winnings;
+    data.wins++;
+    save();
+
+    document.getElementById("mineResult").textContent =
+        "Забрано +" + winnings + " N62 Coins!";
+
+    drawBoard();
+    updateMines();
+}
+
+document.getElementById("startMines")
+    .addEventListener("click",startMines);
+
+document.getElementById("cashoutMines")
+    .addEventListener("click",cashoutMines);
+
+// ROCKET
+
+let rocket = null;
+let rocketTimer = null;
+let rocketInterval = null;
+
+function rocketMultiplier() {
+    if (!rocket) return 1;
+
+    return 1 + (Date.now()-   multiplier *= (25 - i) / (25 - mines - i);
     }
 
     return multiplier * 0.95;
