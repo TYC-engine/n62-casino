@@ -10,12 +10,16 @@ export default {
       });
     }
 
-    if (request.headers.get("Upgrade") !== "websocket") {
-      return new Response("WebSocket required", { status: 426 });
+    if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
+      return new Response("WebSocket required", {
+        status: 426
+      });
     }
 
     const id = env.CHAT_ROOM.idFromName("global-room");
-    return env.CHAT_ROOM.get(id).fetch(request);
+    const room = env.CHAT_ROOM.get(id);
+
+    return room.fetch(request);
   }
 };
 
@@ -62,18 +66,35 @@ export class n62_sc_casino_ChatRoom {
     if (data.type !== "chat") return;
 
     const now = Date.now();
-    if (now - (this.lastSent.get(socket) || 0) < 700) return;
-    this.lastSent.set(socket, now);
+
+    if (now - (this.lastSent.get(socket) || 0) < 700) {
+      return;
+    }
 
     const name = String(data.name || "Игрок")
       .replace(/[<>]/g, "")
-      .trim().slice(0, 20) || "Игрок";
+      .trim()
+      .slice(0, 20) || "Игрок";
 
-    const text = String(data.text || "").trim().slice(0, 300);
+    const text = String(data.text || "")
+      .trim()
+      .slice(0, 300);
+
     if (!text) return;
 
-    const message = { name, text, time: now };
-    const key = "msg:" + String(now).padStart(16, "0") + ":" + crypto.randomUUID();
+    this.lastSent.set(socket, now);
+
+    const message = {
+      name,
+      text,
+      time: now
+    };
+
+    const key =
+      "msg:" +
+      String(now).padStart(16, "0") +
+      ":" +
+      crypto.randomUUID();
 
     await this.ctx.storage.put(key, message);
 
@@ -83,7 +104,10 @@ export class n62_sc_casino_ChatRoom {
     });
 
     const oldKeys = [...stored.keys()].slice(50);
-    if (oldKeys.length) await this.ctx.storage.delete(oldKeys);
+
+    if (oldKeys.length) {
+      await this.ctx.storage.delete(oldKeys);
+    }
 
     const payload = JSON.stringify({
       type: "message",
@@ -93,7 +117,9 @@ export class n62_sc_casino_ChatRoom {
     for (const ws of this.ctx.getWebSockets()) {
       try {
         ws.send(payload);
-      } catch {}
+      } catch {
+        // Соединение могло закрыться.
+      }
     }
   }
 
