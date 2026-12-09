@@ -3,16 +3,15 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.pathname !== "/" && url.pathname !== "/api/chat") {
-      return new Response("Not Found", { status: 404 });
+    if (url.pathname !== "/api/chat") {
+      return Response.json({
+        name: "N62 SC Casino Chat",
+        status: "online"
+      });
     }
 
     if (request.headers.get("Upgrade") !== "websocket") {
-      return Response.json({
-        service: "N62-Casic Chat",
-        status: "online",
-        endpoint: "/api/chat"
-      });
+      return new Response("WebSocket required", {status:426});
     }
 
     const id = env.CHAT_ROOM.idFromName("global-room");
@@ -26,13 +25,10 @@ export class ChatRoom {
   constructor(ctx, env) {
     this.ctx = ctx;
     this.env = env;
+    this.lastSent = new WeakMap();
   }
 
   async fetch(request) {
-    if (request.headers.get("Upgrade") !== "websocket") {
-      return new Response("WebSocket required", { status: 426 });
-    }
-
     const pair = new WebSocketPair();
     const client = pair[0];
     const server = pair[1];
@@ -45,11 +41,9 @@ export class ChatRoom {
       limit: 50
     });
 
-    const messages = [...stored.values()].reverse();
-
     server.send(JSON.stringify({
       type: "history",
-      messages
+      messages: [...stored.values()].reverse()
     }));
 
     return new Response(null, {
@@ -58,48 +52,43 @@ export class ChatRoom {
     });
   }
 
-  async webSocketMessage(socket, rawMessage) {
+  async webSocketMessage(socket, raw) {
     let data;
 
     try {
-      data = JSON.parse(rawMessage);
+      data = JSON.parse(raw);
     } catch {
       return;
     }
 
     if (data.type !== "chat") return;
 
+    const now = Date.now();
+    const previous = this.lastSent.get(socket) || 0;
+
+    if (now - previous < 700) return;
+
+    this.lastSent.set(socket, now);
+
     const name = String(data.name || "Игрок")
       .replace(/[<>]/g, "")
       .trim()
       .slice(0, 20) || "Игрок";
 
-    const message = String(data.text || "").trim().slice(0, 300);
+    const text = String(data.text || "").trim().slice(0, 300);
 
-    if (!message) return;
+    if (!text) return;
 
-    // Простое ограничение частоты отправки.
-    const now = Date.now();
-    const last = this.lastSent?.get(socket) || 0;
-
-    if (!this.lastSent) this.lastSent = new WeakMap();
-
-    if (now - last < 700) return;
-
-    this.lastSent.set(socket, now);
-
-    const savedMessage = {
+    const message = {
       name,
-      text: message,
+      text,
       time: now
     };
 
-    const key = "msg:" + String(now).padStart(16, "0")
-      + ":" + crypto.randomUUID();
+    const key = "msg:" + String(now).padStart(16, "0") + ":" + crypto.randomUUID();
 
-    await this.ctx.storage.put(key, savedMessage);
+    await this.ctx.storage.put(key, message);
 
-    // Оставляем только последние 50 сообщений.
     const stored = await this.ctx.storage.list({
       prefix: "msg:",
       reverse: true
@@ -111,26 +100,23 @@ export class ChatRoom {
       await this.ctx.storage.delete(oldKeys);
     }
 
-    // Рассылаем сообщение всем участникам комнаты.
     const payload = JSON.stringify({
       type: "message",
-      ...savedMessage
+      ...message
     });
 
     for (const ws of this.ctx.getWebSockets()) {
       try {
         ws.send(payload);
-      } catch {
-        // Проблемное соединение пропускаем.
-      }
+      } catch {}
     }
   }
 
   async webSocketClose(socket) {
-    // Cloudflare автоматически закрывает соединение.
+    this.lastSent.delete(socket);
   }
 
   async webSocketError(socket) {
-    // Ошибки соединения не останавливают комнату.
+    this.lastSent.delete(socket);
   }
 }
